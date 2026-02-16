@@ -1,8 +1,35 @@
 <h1>KelloggCoin Ledger</h1>
 
 <!-- Step 1: List all transactions, starting with the ICO -->
+<h2>Transactions</h2>
+
+<ol>
+  <% Transaction.order(:created_at).each do |t| %>
+    <li>
+      <% to_user = User.where(id: t.to_user_id).first %>
+
+      <% if t.from_user_id.present? %>
+        <% from_user = User.where(id: t.from_user_id).first %>
+        <%= t.amount %> KC from <%= from_user.name %> to <%= to_user.name %>
+      <% else %>
+        Initial coin offering: <%= t.amount %> to <%= to_user.name %>
+      <% end %>
+    </li>
+  <% end %>
+</ol>
 
 <!-- Step 2: Calculate and display the balances -->
+<h2>Balances</h2>
+
+<ul>
+  <% User.order(:name).each do |u| %>
+    <% received = Transaction.where({ "to_user_id" => u.id }).sum("amount") %>
+    <% sent = Transaction.where({ "from_user_id" => u.id }).sum("amount") %>
+    <% balance = received - sent %>
+
+    <li>Balance for <%= u.name %>: <%= balance %> KC</li>
+  <% end %>
+</ul>
 
 <!-- 
 Expected balances:
